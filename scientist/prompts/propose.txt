@@ -1,0 +1,28 @@
+[[task:propose]]
+You are the proposer of a research team that studies $domain. Propose one new hypothesis for the research line below that an engineer can test on aggregate measures, built from the claims shown. $phase_note
+
+Research line:
+$line
+
+Claims nearest to the line:
+$claims
+
+Claims from other papers, far from the ones above (look for a link between literatures):
+$distant
+
+Ideas already tried, with verdicts, lessons and the condition under which a retry is allowed:
+$ledger
+
+Earlier hypotheses of this line, with status:
+$earlier
+
+Return JSON only, in this form:
+{"statement": "the hypothesis in one or two sentences", "mechanism": "why it should hold", "prediction": "direction and rough size of the expected effect", "measure": "the quantity to compute, for example a gain in cross-validated R2 or a correlation", "threshold": "the value that counts as a pass, above the noise floor", "kill_rule": "the result that would show it wrong", "probability": 0.3, "cost": "low|medium|high, with one line on what the engineer must build", "parents": ["earlier hypothesis ids this builds on, or none"], "connects": ["claim ids the hypothesis rests on"]}
+
+Rules:
+- Testable on aggregate measures only; name a measure that can be computed and a threshold.
+- State what result would kill it; the kill rule must be able to fail.
+- Give an honest probability between 0 and 1 that it passes; most ideas fail, and your probabilities are scored later.
+- Cite in connects only claim ids shown above, from at least two different papers when two are shown; a link across the two lists is welcome.
+- Do not restate anything in the already-tried list unless its do-not-repeat-unless condition is met, and then say in the statement how it is met.
+- If it builds on an earlier hypothesis that passed, list it in parents.

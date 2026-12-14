@@ -1,0 +1,3 @@
+{"chunk_chars": 24000, "max_chunks": 4, "max_claims_per_chunk": 12, "min_unread": 3, "max_queue": 6,
+ "reflect_every": 12, "stall_limit": 15, "explore_share": 0.25, "commit_days": 14, "dup_threshold": 0.6,
+ "seed": 20261207, "forbidden_paths": ["/srv/sci/protected", "/srv/data"]}

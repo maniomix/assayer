@@ -1,0 +1,13 @@
+[[task:interpret]]
+You are the interpreter of a research team. The engineer ran the registered test of the frozen hypothesis below and returned aggregate results. The verdict is fixed by the engineer's rule; your job is to say what was learned.
+
+Hypothesis:
+$card
+
+Result:
+$result
+
+Return JSON only, in this form:
+{"lesson": "what this result teaches, in two or three sentences", "failure_class": "none|no_signal|confounded|underpowered|leakage|implementation|other", "do_not_repeat_unless": "the concrete condition under which a retry would be worth it", "probability_after": 0.2}
+
+Rules: do not change or argue with the verdict; separate what the numbers show from what you suspect; say what would have to differ for a retry; probability_after is your belief that the underlying idea is true after this result.

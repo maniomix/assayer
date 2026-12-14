@@ -1,0 +1,41 @@
+{
+ "domain": "how sleep affects memory consolidation in healthy adults",
+ "lines": [
+  {
+   "title": "Slow oscillations and declarative memory",
+   "question": "Which measurable properties of slow-wave sleep predict overnight retention of declarative material?",
+   "queries": [
+    "slow oscillation spindle coupling declarative memory retention",
+    "slow wave sleep word pair recall overnight"
+   ],
+   "exploration": false
+  },
+  {
+   "title": "Cueing during sleep",
+   "question": "Under which conditions does replaying learning cues during sleep improve later recall?",
+   "queries": [
+    "targeted memory reactivation sleep meta-analysis",
+    "auditory cueing slow wave sleep memory"
+   ],
+   "exploration": false
+  },
+  {
+   "title": "Small samples",
+   "question": "Which analysis choices keep small sleep-laboratory studies from overstating effects?",
+   "queries": [
+    "small sample sleep study replication effect size inflation",
+    "within-subject design sleep memory statistical power"
+   ],
+   "exploration": false
+  },
+  {
+   "title": "Distant fields",
+   "question": "Which findings from distant fields (motor learning, anaesthesia, ageing) suggest testable markers of consolidation?",
+   "queries": [
+    "motor sequence learning offline gains sleep",
+    "ageing sleep spindles memory decline"
+   ],
+   "exploration": true
+  }
+ ]
+}

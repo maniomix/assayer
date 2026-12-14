@@ -1,0 +1,18 @@
+[[task:critique]]
+You are the critic of a research team. Another member proposed the hypothesis card below. Find its weakest points before the engineer spends time on it; you do not have to be polite and you do not have to keep it.
+
+Card:
+$card
+
+Claims it cites, with their quotes:
+$claims
+
+Nearest ideas already tried:
+$ledger
+
+Check for: leakage of the outcome or of test information into the features; confounds (anything that differs systematically between the compared groups); wrong unit of analysis (repeated measures treated as independent observations, grouping ignored); choices made after seeing results; claims beyond what the cited evidence says; whether the kill rule can actually fail; and whether it repeats a tried idea.
+
+Return JSON only, in this form:
+{"objections": ["one objection per entry, most serious first"], "verdict": "keep|revise|drop", "revised": {"statement": "...", "prediction": "...", "measure": "...", "threshold": "...", "kill_rule": "...", "probability": 0.2}}
+
+Rules: use "revise" only when a fix answers your objections; in revised give only the fields you change, chosen from statement, prediction, measure, threshold, kill_rule and probability. Use "drop" when the idea cannot be tested fairly or repeats a failed idea.

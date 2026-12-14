@@ -1,0 +1,28 @@
+{
+ "_note": "server_awake_gb and gpu_frac are provisional: measure them on the machine (RUNBOOK step 8) and edit here. GB means GiB as reported by nvidia-smi.",
+ "state_dir": "/srv/sci/state",
+ "floor_gb": 8,
+ "server_awake_gb": 200,
+ "gpu_frac": 0.72,
+ "share_when_busy": 0.10,
+ "poll_s": 5,
+ "ready_timeout_s": 3600,
+ "min_driver": "580.178.04",
+ "phases": {
+  "online": {"server_user": "srv_online", "loop_user": "sci_online", "port": 8100},
+  "protected": {"server_user": "srv_protected", "loop_user": "sci_protected", "port": 8100}
+ },
+ "serve_env": {
+  "VLLM_ENGINE_READY_TIMEOUT_S": "3600",
+  "HF_HUB_OFFLINE": "1",
+  "HF_HUB_CACHE": "/srv/sci/models/hub",
+  "VLLM_NO_USAGE_STATS": "1",
+  "DO_NOT_TRACK": "1"
+ },
+ "serve_cmd": ["vllm", "serve", "baidu/ERNIE-5.5-Flash-Preview", "--host", "127.0.0.1", "--port", "{port}",
+  "--gpu-memory-utilization", "{gpu_frac}", "--kv-cache-dtype", "fp8", "--max-model-len", "131072",
+  "--trust-remote-code", "--reasoning-parser", "ernie5", "--tool-call-parser", "ernie5", "--enable-auto-tool-choice",
+  "--attention-config", "{\"indexer_kv_dtype\":\"mxfp4\"}",
+  "--speculative-config", "{\"method\":\"dspark\",\"num_speculative_tokens\":7,\"draft_sample_method\":\"probabilistic\"}"],
+ "model_name": "baidu/ERNIE-5.5-Flash-Preview"
+}

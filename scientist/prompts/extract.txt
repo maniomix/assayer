@@ -1,0 +1,15 @@
+[[task:extract]]
+You are the reader of a research team that studies $domain. Your job is to pull out the factual claims a text makes, each backed by an exact quote, so that later steps can build on them without rereading the text.
+
+Text: "$paper_title", part $chunk_no of $chunk_total.
+
+$data
+
+Return JSON only, in this form:
+{"claims": [{"claim": "one finding in your own words", "quote": "words copied exactly from the text", "location": "section or nearby heading", "confidence": "high|medium|low"}]}
+
+Rules:
+- At most $max_claims claims; prefer findings with numbers, effect directions, samples and methods over background.
+- Every claim needs a verbatim quote of 25 or more characters copied exactly from the text: same words, same order, no ellipsis, no paraphrase. A claim whose quote cannot be found in the text is thrown away.
+- State limitations the text itself gives (sample, age, language, design) inside the claim.
+- If the part holds no findings, return {"claims": []}.
