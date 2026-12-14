@@ -51,25 +51,26 @@ The loop is autonomous in what it reads, proposes and pursues. It is deliberatel
 ## Architecture
 
 ```mermaid
-flowchart LR
+flowchart TD
+    ENG["Engineer: runs the registered tests"]
+    subgraph LOOP["Research loop"]
+        C["Checks: quotes, duplicates, card form"]
+        ST[("Memory store: plain files under git")]
+        M["Model interface"]
+    end
     subgraph GPU["One GPU"]
         S["Model server, OpenAI-compatible"]
         T["Priority training jobs"]
     end
-    subgraph LOOP["Research loop"]
-        M["Model interface"]
-        C["Checks: quotes, duplicates, card form"]
-        ST[("Memory store: plain files under git")]
-    end
-    LA["Launcher with memory budgets"] --> T
+    EV["Evaluation kit"]
+    LA["Launcher with memory budgets"]
+    C --> ST
+    ST -- "queue of frozen cards" --> ENG
+    ENG -- "inbox of results" --> ST
+    M -- "requests, paced by the duty-cycle gate" --> S
+    EV --> S
+    LA -- "starts" --> T
     LA -- "stops and restarts" --> S
-    GA["Duty-cycle gate"] --> M
-    M --> S
-    LOOP --> Q["Queue of frozen cards"]
-    Q --> ENG["Engineer"]
-    ENG --> IN["Inbox of results"]
-    IN --> LOOP
-    EV["Evaluation kit"] --> S
 ```
 
 | Folder | What it holds |
