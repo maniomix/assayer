@@ -6,6 +6,7 @@ Stop server -> wait until no server-user process holds GPU memory -> overwrite f
 """
 import argparse
 import re
+import pwd
 import subprocess
 import sys
 import time
@@ -21,17 +22,28 @@ def current(cfg):
         return "none"
 
 
-def owner(pid):
-    r = subprocess.run(["ps", "-o", "user=", "-p", str(pid)], capture_output=True, text=True, timeout=10)
+def owner_uid(pid):
+    r = subprocess.run(["ps", "-o", "uid=", "-p", str(pid)], capture_output=True, text=True, timeout=10)
     return r.stdout.strip()
 
 
+def server_uids(cfg):
+    """Numeric ids of the server users; ps shortens long user names on Linux, so names are not compared."""
+    out = set()
+    for p in cfg["phases"].values():
+        try:
+            out.add(str(pwd.getpwnam(p["server_user"]).pw_uid))
+        except KeyError:
+            pass
+    return out
+
+
 def wait_no_server_procs(cfg):
-    users = {p["server_user"] for p in cfg["phases"].values()}
+    uids = server_uids(cfg)
     timeout = cfg.get("drain_timeout_s", 120)
     t0 = time.time()
     while True:
-        left = [p["pid"] for p in nvsmi.query().get("procs", []) if owner(p["pid"]) in users]
+        left = [p["pid"] for p in nvsmi.query().get("procs", []) if owner_uid(p["pid"]) in uids]
         if not left:
             return round(time.time() - t0, 1)
         if time.time() - t0 > timeout:

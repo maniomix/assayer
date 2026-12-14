@@ -21,18 +21,30 @@ PIDFILE="$STATE/loop_$PHASE/loop.pid"
 
 # 1. Ask the running loop to stop, wait up to 120 s, then kill it.
 # Both phases are checked, so restarting the same phase never leaves two loops running.
+# The pid file is written by a loop user, so its content is not trusted: it must be a plain number, the
+# process must belong to that loop user and be a research loop, and it is signalled as that user, never as root.
+stop_loop() {  # stop_loop PIDFILE USER
+  local file="$1" user="$2" pid
+  for _ in $(seq 120); do [ -e "$file" ] || [ -L "$file" ] || return 0; sleep 1; done
+  if [ -L "$file" ]; then echo "refusing to use $file: it is a symlink" >&2; exit 1; fi
+  pid="$(head -c 16 "$file" 2>/dev/null | tr -d '[:space:]')"
+  case "$pid" in
+    ''|*[!0-9]*) echo "refusing to use $file: its content is not a process id" >&2; exit 1 ;;
+  esac
+  if [ "$(ps -o uid= -p "$pid" 2>/dev/null | tr -d ' ')" = "$(id -u "$user")" ] \
+     && ps -o args= -p "$pid" 2>/dev/null | grep -q 'scientist\.loop'; then
+    echo "loop did not stop within 120 s; stopping pid $pid as $user"
+    sudo -n -u "$user" kill -TERM "$pid" 2>/dev/null || true; sleep 10
+    sudo -n -u "$user" kill -KILL "$pid" 2>/dev/null || true
+  else
+    echo "pid $pid is not a research loop of $user; leaving it alone"
+  fi
+  sudo -n -u "$user" rm -f "$file"
+}
 sudo -n -u "$OTHER_USER" touch "$OTHER_STORE/STOP" 2>/dev/null || true
 sudo -n -u "$LOOP_USER" touch "$STORE/STOP" 2>/dev/null || true
-for OLD in "$STATE/loop_$OTHER/loop.pid" "$PIDFILE"; do
-  for _ in $(seq 120); do [ -e "$OLD" ] || break; sleep 1; done
-  if [ -e "$OLD" ]; then
-    PID="$(sudo -n cat "$OLD")"
-    echo "loop did not stop within 120 s; killing pid $PID"
-    sudo -n kill -TERM "$PID" 2>/dev/null || true; sleep 10
-    sudo -n kill -KILL "$PID" 2>/dev/null || true
-    sudo -n rm -f "$OLD"
-  fi
-done
+stop_loop "$STATE/loop_$OTHER/loop.pid" "$OTHER_USER"
+stop_loop "$PIDFILE" "$LOOP_USER"
 
 # 2. Fresh server for the new phase (stop, drain check, scrub, driver check, start).
 "$PY" -m gpu.phase switch "$PHASE"

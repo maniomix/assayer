@@ -38,7 +38,12 @@ class H(BaseHTTPRequestHandler):
     def log_message(self, *a):
         pass
 
-HTTPServer(("127.0.0.1", int(sys.argv[1])), H).serve_forever()
+class Quick(HTTPServer):
+    def server_bind(self):  # plain bind: HTTPServer would look up the host name here, which can take many seconds
+        import socketserver
+        socketserver.TCPServer.server_bind(self)
+        self.server_name, self.server_port = self.server_address[:2]
+Quick(("127.0.0.1", int(sys.argv[1])), H).serve_forever()
 '''
 
 
