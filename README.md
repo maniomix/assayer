@@ -1,5 +1,7 @@
 # Assayer
 
+[![tests](https://github.com/maniomix/assayer/actions/workflows/tests.yml/badge.svg)](https://github.com/maniomix/assayer/actions/workflows/tests.yml)
+
 A research loop for a locally served open-weight language model. The model reads the literature, keeps a permanent record of what it learned, proposes testable hypotheses and chooses its next research direction. Code checks its quotes, and every experiment and every verdict stays outside the model.
 
 > **Status: prototype.** All 42 automated tests pass, but they run against a stand-in model and simulated GPU memory. Nothing here has run on a real GPU or with a real language model yet, and the system has produced no scientific result. [Implementation status](#implementation-status) separates what is tested, what is written but unverified, and what is not built.
@@ -100,7 +102,7 @@ Three groups, kept apart on purpose.
 | Launcher, gate, phase switch | Budget arithmetic, refusing a job that does not fit, stopping and restarting a dummy server around a job, the duty-cycle pause, a phase switch with the memory overwrite in dry-run |
 | Evaluation kit | Deterministic generation, full marks for a stub that answers correctly, the expected rates for a stub that always gives in, replies without JSON counted as errors, resuming a run |
 
-42 tests, about 2,800 lines of Python and 1,000 lines of tests:
+42 tests, about 2,800 lines of Python and 1,000 lines of tests. CI runs them on Linux and macOS on every push:
 
 ```bash
 python -m unittest discover -s tests -p 'test_*.py'
@@ -115,7 +117,6 @@ python -m unittest discover -s tests -p 'test_*.py'
 | The GPU scheduler on a GPU | Real `nvidia-smi` output, real memory figures, stopping and starting a server under another Unix user |
 | GPU-memory overwrite | Needs PyTorch and a GPU; only its planning arithmetic is tested |
 | Machine setup, isolation self-check, deployment scripts | Shell syntax check only; they have to be run and read on the target machine |
-| Linux | Developed and tested on macOS so far. CI for Linux and macOS is configured (`.github/workflows/tests.yml`) and has not run yet |
 | The evaluation battery on a model | No real model has been scored |
 
 ### Not built
